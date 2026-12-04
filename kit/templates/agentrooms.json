@@ -1,0 +1,17 @@
+{
+  "agentrooms": {
+    "version": "1.0.0",
+    "installedAt": null,
+    "mode": "new",
+    "installedFiles": {}
+  },
+  "project": {
+    "name": null,
+    "stack": "expo",
+    "testCommand": "npm test",
+    "lintCommand": "npm run lint",
+    "typecheckCommand": "npm run typecheck",
+    "buildCommand": null,
+    "deployCommands": ["npm run deploy"]
+  }
+}

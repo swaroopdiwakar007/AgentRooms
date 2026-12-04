@@ -1,0 +1,79 @@
+# Quality gates for every pull request into AgentRooms.
+# All three jobs must pass before the owner merges. Make them required checks
+# in GitHub branch protection for `main` (Settings > Branches).
+name: gates
+
+on:
+  pull_request:
+
+# Read-only token: these jobs only check code, they never write to the repository.
+permissions:
+  contents: read
+
+# Cancel an older run on the same pull request when new commits arrive.
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Scans the full git history of the pull request for committed secrets
+  # (API keys, tokens, private keys, service-account files).
+  secrets:
+    name: secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Gitleaks needs the full history to scan every commit.
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Needed only if this repository belongs to a GitHub organization.
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  # Static analysis for insecure code patterns in JavaScript, TypeScript and React,
+  # plus a second secrets check. Fails the job on any finding.
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          semgrep scan
+          --config p/default
+          --config p/javascript
+          --config p/typescript
+          --config p/react
+          --config p/secrets
+          --error
+          --metrics=off
+
+  # Installs exactly what the lockfile says, runs the type check and linter when the
+  # app defines them, runs every test, then fails on high or critical vulnerabilities.
+  test:
+    name: test (tests + dependency audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc # Node.js 26 LTS, the same version used locally.
+          cache: npm
+      - run: npm ci
+      - name: Type check (if defined)
+        run: npm run typecheck --if-present
+      - name: Lint (if defined)
+        run: npm run lint --if-present
+      - name: Tests
+        run: npm test
+      - name: Expo project health (once the app is scaffolded)
+        run: |
+          if [ -f app.json ] || [ -f app.config.ts ] || [ -f app.config.js ]; then
+            npx expo-doctor
+          else
+            echo "No Expo app config yet; skipping expo-doctor."
+          fi
+      - name: Dependency audit
+        run: npm audit --audit-level=high

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "0",
+    "AGENTROOMS_USAGE_PAUSE_PERCENT": "95"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/usage-statusline.js\"",
+    "padding": 0
+  },
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr merge *)",
+      "Bash(npm run deploy)",
+      "Bash(npm run deploy *)",
+      "Bash(npm publish *)",
+      "Bash(eas build *)",
+      "Bash(eas submit *)",
+      "Bash(eas update *)",
+      "Bash(eas deploy *)",
+      "Bash(eas workflow:run *)",
+      "Bash(npx eas-cli *)",
+      "Bash(npx eas *)",
+      "Bash(npx expo publish *)"
+    ],
+    "deny": [
+      "Bash(eas credentials *)",
+      "Bash(eas credentials)",
+      "Bash(npx eas-cli credentials *)",
+      "Bash(eas secret:* *)",
+      "Bash(eas env:* *)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.keystore)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.p8)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.mobileprovision)",
+      "Read(./**/credentials.json)",
+      "Read(./**/google-services-key*.json)",
+      "Read(./**/*service-account*.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-brief.js\""
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/usage-guard.js\""
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-tests.js\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/usage-notice.js\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/usage-notice.js\""
+          }
+        ]
+      }
+    ]
+  }
+}

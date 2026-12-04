@@ -1,0 +1,42 @@
+# Dependabot opens pull requests to keep dependencies up to date.
+# Each pull request still goes through the gates workflow and needs the owner to merge it.
+# Expo SDK packages are grouped, because they must be upgraded together with `npx expo install --fix`;
+# a major Expo SDK upgrade should go through the normal brief workflow instead.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      expo-sdk:
+        patterns:
+          - "expo"
+          - "expo-*"
+          - "@expo/*"
+          - "react"
+          - "react-dom"
+          - "react-native"
+          - "react-native-*"
+          - "jest-expo"
+        update-types:
+          - minor
+          - patch
+      dev-tools:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Major Expo SDK and React Native upgrades need a brief and manual migration steps.
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

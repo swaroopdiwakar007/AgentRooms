@@ -1,0 +1,30 @@
+{
+  "locale": "en-US",
+  "shared": {
+    "privacyPolicyUrl": "",
+    "supportUrl": "",
+    "marketingUrl": ""
+  },
+  "ios": {
+    "name": "",
+    "subtitle": "",
+    "promotionalText": "",
+    "description": "",
+    "keywords": "",
+    "whatsNew": "",
+    "copyright": "",
+    "primaryCategory": "",
+    "secondaryCategory": "",
+    "reviewNotes": ""
+  },
+  "android": {
+    "title": "",
+    "shortDescription": "",
+    "fullDescription": "",
+    "releaseNotes": "",
+    "category": "",
+    "contactEmail": "",
+    "contactWebsite": "",
+    "promoVideoUrl": ""
+  }
+}

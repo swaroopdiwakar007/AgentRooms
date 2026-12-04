@@ -1,0 +1,17 @@
+{
+  "agentrooms": {
+    "version": "1.0.0",
+    "installedAt": "2026-12-04",
+    "mode": "source",
+    "installedFiles": {}
+  },
+  "project": {
+    "name": "AgentRooms",
+    "stack": "node",
+    "testCommand": "npm test",
+    "lintCommand": null,
+    "typecheckCommand": null,
+    "buildCommand": null,
+    "deployCommands": ["npm run deploy"]
+  }
+}

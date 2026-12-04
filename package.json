@@ -1,0 +1,18 @@
+{
+  "name": "agentrooms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AgentRooms: a reusable multi-agent workflow for Claude Code, for new and existing projects. New apps default to Expo + React.",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "npm run test:hooks && npm run test:tools",
+    "test:hooks": "node --test \".claude/hooks/tests/*.test.js\"",
+    "test:tools": "node --test \"tools/**/tests/*.test.js\"",
+    "store:check": "node tools/store/check-store-assets.js",
+    "audit": "npm audit --audit-level=high",
+    "deploy": "echo \"PLACEHOLDER: deploys run only through CI (EAS) after the owner approves. Configure a release workflow first.\" && exit 1",
+    "agentrooms:install": "node tools/install/install-agentrooms.js"
+  }
+}

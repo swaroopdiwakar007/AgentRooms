@@ -47,16 +47,21 @@ SANS_B = font(["seguisb.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf", "Helvetica.
 SANS_SMALL = font(["segoeui.ttf", "DejaVuSans.ttf", "Helvetica.ttc"], 15)
 TITLE = font(["seguisb.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf", "Helvetica.ttc"], 26)
 
-BG = (24, 26, 33)
-BAR = (40, 43, 54)
-FG = (222, 226, 235)
-DIM = (130, 138, 155)
-GREEN = (126, 211, 133)
-RED = (240, 113, 120)
-YELLOW = (240, 200, 110)
-BLUE = (120, 170, 255)
-PURPLE = (190, 150, 255)
-ORANGE = (240, 160, 100)
+# Light mode: a white base, dark text, and accents dark enough to read on white.
+BG = (255, 255, 255)
+BAR = (243, 244, 247)
+FG = (28, 32, 42)
+DIM = (104, 112, 128)
+GREEN = (26, 127, 55)
+RED = (196, 43, 52)
+YELLOW = (154, 103, 0)
+BLUE = (31, 99, 209)
+PURPLE = (116, 66, 196)
+ORANGE = (176, 84, 16)
+# Neutral surfaces for diagrams.
+SURFACE = (248, 249, 251)
+EDGE = (208, 212, 221)
+ACTIVE = (225, 236, 253)
 COLORS = {"fg": FG, "dim": DIM, "green": GREEN, "red": RED, "yellow": YELLOW, "blue": BLUE, "purple": PURPLE, "orange": ORANGE}
 
 CHAR_W = MONO.getbbox("M")[2]
@@ -220,7 +225,7 @@ def workflow_frame(active):
     for i, (name, sub, kind) in enumerate(WORKFLOW):
         row, col = divmod(i, 6)
         pos[i] = (xs[col], 120 + row * 220)
-    NEUTRAL, EDGE = (32, 35, 45), (70, 75, 90)
+    NEUTRAL = SURFACE
     for i in range(len(WORKFLOW) - 1):
         (x0, y0), (x1, y1) = pos[i], pos[i + 1]
         if y0 == y1:
@@ -234,7 +239,7 @@ def workflow_frame(active):
         x, y = pos[i]
         on = i == active
         done = i < active
-        fill = (36, 58, 96) if on else NEUTRAL
+        fill = ACTIVE if on else NEUTRAL
         outline = BLUE if on else (PURPLE if kind == "owner" else EDGE)
         box(d, (x, y, x + 170, y + 100), name, fill, outline, text_fill=FG if (on or not done) else DIM, sub=sub)
     d.text((40, 490), "A FAIL or BLOCK goes back to the developer, for at most 3 rounds.", font=SANS_SMALL, fill=DIM)
@@ -246,10 +251,10 @@ def hierarchy_png():
     d = ImageDraw.Draw(img)
     d.text((40, 26), "Escalation chain: problems go up one level at a time", font=TITLE, fill=FG)
     levels = [
-        ("Level 4: Owner (you)", "decides: permissions, scope, money, credentials, legal", (32, 35, 45), PURPLE),
-        ("Level 3: Manager (main Claude session)", "resolves within the rules; consults prompt-generator, security, compliance", (32, 35, 45), (70, 75, 90)),
-        ("Level 2: project-manager (one per project)", "settles what earlier decisions and project knowledge can", (32, 35, 45), (70, 75, 90)),
-        ("Level 1: Specialist agent that is blocked", "developer, tester, reviewers, wiki-keeper, deployer, ...", (32, 35, 45), (70, 75, 90)),
+        ("Level 4: Owner (you)", "decides: permissions, scope, money, credentials, legal", SURFACE, PURPLE),
+        ("Level 3: Manager (main Claude session)", "resolves within the rules; consults prompt-generator, security, compliance", SURFACE, EDGE),
+        ("Level 2: project-manager (one per project)", "settles what earlier decisions and project knowledge can", SURFACE, EDGE),
+        ("Level 1: Specialist agent that is blocked", "developer, tester, reviewers, wiki-keeper, deployer, ...", SURFACE, EDGE),
     ]
     y = 100
     for i, (name, sub, fill, outline) in enumerate(levels):
@@ -497,7 +502,7 @@ def team_png():
         r, c = divmod(i, cols)
         x = gap + c * (card_w + gap)
         y = 100 + r * (card_h + gap)
-        d.rounded_rectangle([x, y, x + card_w, y + card_h], radius=16, outline=(52, 56, 70), width=1)
+        d.rounded_rectangle([x, y, x + card_w, y + card_h], radius=16, outline=EDGE, width=1)
         icon(d, kind, x + card_w / 2, y + 62, BLUE)
         tw = d.textlength(name, font=SANS_B)
         d.text((x + (card_w - tw) / 2, y + 120), name, font=SANS_B, fill=FG)
